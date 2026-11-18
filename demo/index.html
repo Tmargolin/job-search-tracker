@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Search Tracker – demo</title>
+
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--ink:#18222d;--muted:#5f6d7b;--line:#dde3ea;--accent:#1d5f8a;--accent-soft:#e3eef6;
+--ok:#1d7a52;--ok-bg:#e2f3ea;--wait:#9a6400;--wait-bg:#fbf0d9;--offer:#5a3ea8;--offer-bg:#ece6fa;--bad:#a33a3a;--bad-bg:#f8e4e4;--neu:#5f6d7b;--neu-bg:#e9edf1;
+--fd:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fb:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#11171d;--surface:#18212a;--ink:#e6ecf2;--muted:#93a2b1;--line:#2a3642;--accent:#7db8e0;--accent-soft:#1d3142;
+--ok:#6fd3a2;--ok-bg:#173528;--wait:#f0c060;--wait-bg:#3a2e12;--offer:#b9a5f2;--offer-bg:#2c2545;--bad:#f08f8f;--bad-bg:#3d1f22;--neu:#a7b4c1;--neu-bg:#26313b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb)}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:22px}
+h1{font:700 1.6rem var(--fd);margin:0}h2{font:500 1.05rem var(--fd);margin:0 0 10px;color:var(--muted)}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.demo{background:var(--offer-bg);color:var(--offer);border-radius:10px;padding:10px 14px;font-size:.92rem;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sync{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sync b{font-variant-numeric:tabular-nums}.sync .s{color:var(--muted);font-size:.9rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-end:6px}
+.btn{font:700 .92rem var(--fb);border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--surface);text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent)}.btn.sm{padding:5px 11px;font-size:.85rem}
+.btn:focus-visible,.chip:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.td{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--wait-bg);border-radius:10px;padding:10px 14px}
+.st{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--wait);border-radius:10px;padding:10px 14px}
+.st.hot{border-inline-start-color:var(--bad)}
+.what{min-width:0;flex:1 1 220px}.co{font-weight:700}.muted{color:var(--muted);font-size:.88rem}
+.days{font-weight:700;color:var(--wait)}.st.hot .days{color:var(--bad)}
+.up{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;background:var(--accent-soft);border-radius:10px;padding:10px 14px;cursor:pointer;border:1px solid transparent}
+.up:hover{border-color:var(--accent)}.up .when{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{all:unset;cursor:pointer;color:var(--accent);font-weight:700;font-size:.8rem;margin-inline-start:8px;border-bottom:1px dotted currentColor}.tag.pend{color:var(--wait)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 .9rem var(--fb);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.row>button.head{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 14px;cursor:pointer}
+.name{font:500 1.08rem var(--fd)}.role{color:var(--muted);font-size:.9rem}.last{grid-column:1/-1;color:var(--muted);font-size:.88rem}
+.pill{grid-row:1/3;grid-column:2;align-self:start;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.s-active,.s-applied{color:var(--ok);background:var(--ok-bg)}.s-waiting{color:var(--wait);background:var(--wait-bg)}.s-offer,.s-accepted{color:var(--offer);background:var(--offer-bg)}
+.s-rejected,.s-declined{color:var(--bad);background:var(--bad-bg)}.s-frozen,.s-unknown{color:var(--neu);background:var(--neu-bg)}
+.reason{grid-column:1/-1;font-size:.88rem;color:var(--bad)}
+.body{border-top:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:14px}
+.sec{font-size:.8rem;font-weight:700;color:var(--muted);margin:0 0 6px;letter-spacing:.03em}
+.tl{list-style:none;margin:0;padding:0 14px 0 0;border-right:2px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.tl li{position:relative;font-size:.93rem}.tl li::before{content:"";position:absolute;right:-20px;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.tl li.future::before{background:var(--ok)}.tl li.pp{color:var(--muted);text-decoration:line-through}.tl li.pp::before{background:var(--wait)}
+.tl .d{color:var(--muted);margin-inline-end:8px;font-variant-numeric:tabular-nums}
+.people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.people li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:.93rem}
+.ltr{direction:ltr;unicode-bidi:isolate}.pe{color:var(--accent);font-size:.88rem;user-select:all}
+.li{font-size:.8rem;font-weight:700;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.box{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:.93rem}
+.box dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.box dt{color:var(--muted);font-weight:600}.box dd{margin:0}
+.offerbox{background:var(--offer-bg)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:start;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:.85rem}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}.form .full{grid-column:1/-1}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}textarea{min-height:64px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.msg{font-size:.85rem;color:var(--muted)}
+.closed-tg{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-weight:600;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,16,22,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px 0}
+@media (min-width:640px){.modal{align-items:center;padding-bottom:12px}}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 18px 24px;display:flex;flex-direction:column;gap:16px}
+@media (min-width:640px){.sheet{border-radius:16px}}
+.sheet header{display:flex;justify-content:space-between;gap:12px}.sheet h3{font:700 1.25rem var(--fd);margin:0}
+.x{all:unset;cursor:pointer;font-size:1.4rem;line-height:1;padding:4px 8px;color:var(--muted)}
+.sheet h4{font:500 .95rem var(--fd);margin:0 0 6px;color:var(--accent)}.sheet ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.score{background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+@media (max-width:520px){.form{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<header><h1>Job Search Tracker</h1><p class="sub" id="sub"></p></header>
+<div class="demo">Demo with fictional data: every company, person and number here is made up.</div>
+<section class="card sync"><div><div><span class="dot"></span><b id="sync-t"></b></div><div class="s" id="sync-s"></div></div><button class="btn" id="sync-btn" type="button">Sync now</button></section>
+<section id="todo-sec"><h2>To do</h2><div class="list" id="todo"></div></section>
+<section id="att-sec"><h2>Needs attention</h2><div class="list" id="att"></div></section>
+<section><h2>Upcoming</h2><div class="list" id="up"></div></section>
+<section id="offer-sec"></section>
+<section><h2>Pay expectations I gave</h2><div class="card" style="overflow-x:auto"><table id="pay"></table></div></section>
+<section><h2>Companies</h2><div class="chips" id="chips" role="group" aria-label="Filter by status"></div><div class="list" id="list" style="margin-top:12px"></div></section>
+<section><h2>My CV</h2><div class="card" id="cv"></div></section>
+<section class="card"><h2>Add a company</h2><div class="form"><label>Company<input id="nn"></label><label>Role<input id="nr"></label></div><div class="actions" style="margin-top:10px"><button class="btn" id="add" type="button">Add</button><span class="msg" id="am"></span></div></section>
+</div>
+<script>
+const D = {"companies": [{"id": "northwind", "name": "Northwind Labs", "role": "Senior Backend Engineer", "status": "offer", "reason": "", "notes": "", "events": [{"d": "2026-02-16T10:00", "t": "Recruiter screen – Dana Whitfield"}, {"d": "2026-02-23T14:00", "t": "Technical interview – Marcus Lee"}, {"d": "2026-03-02T11:00", "t": "System design – Priya Natarajan"}, {"d": "2026-03-05T15:00", "t": "HR interview – Dana Whitfield"}], "contacts": [{"n": "Dana Whitfield", "r": "Talent Partner", "e": "dana@northwind.example"}, {"n": "Marcus Lee", "r": "Engineering Manager"}, {"n": "Priya Natarajan", "r": "Principal Engineer"}], "pay": {"amount": 185000, "currency": "$", "period": "year", "type": "gross", "includes": "base only", "told_to": "Dana Whitfield", "told_on": "2026-02-16"}, "offer": {"base": 182000, "currency": "$", "period": "year", "bonus": "10% target", "equity": "0.05% over 4 years", "benefits": "Health, 401k match, learning budget", "start": "2026-04-06", "deadline": "2026-03-16", "location": "Hybrid · 3 days in office"}, "cvs": [{"v": 1, "file": "", "name": "", "sent_on": "2026-02-10", "sent_via": "Company portal", "tailored_for": "API scale, payments reliability, on-call leadership", "base_v": 1}]}, {"id": "lumen", "name": "Lumen Robotics", "role": "Staff Software Engineer, Platform", "status": "active", "reason": "", "notes": "", "events": [{"d": "2026-03-04T13:00", "t": "Phone screen – Tom Becker"}, {"d": "2026-03-13T10:00", "t": "On-site loop – Sofia Alvarez, Ken Ito", "b": {"att": {"type": "onsite", "time": "Fri 13 Mar, 10:00–13:00", "address": "200 Harbor Street, 4th floor", "map": "200 Harbor Street", "arrive": "Check in at reception, ask for Sofia", "bring": "Photo ID, laptop", "contact": "Tom Becker – recruiter"}, "company": ["Builds warehouse robots and the fleet software that runs them.", "Raised a Series C last year; the platform team is doubling.", "Role owns the job-scheduling service that routes thousands of robots."], "person": ["Sofia Alvarez – Director of Platform (from the invite). No more public info found; ask about her team’s roadmap.", "Ken Ito – Senior Engineer; likely the coding round."], "prep": ["Distributed scheduling: queues, leases, back-pressure.", "Designing for partial failure: retries, idempotency, timeouts.", "A story about leading a migration without downtime.", "Your CV for them leads with platform reliability – be ready to go deep on it."], "ask": ["What breaks first when the fleet grows 10×?", "How do platform and robotics teams agree on priorities?"], "prev": ["Phone screen (4 Mar): they asked about on-call load and scaling a scheduler.", "Tom said the loop is the last technical stage."]}}], "contacts": [{"n": "Tom Becker", "r": "Recruiter", "e": "tom@lumen.example"}, {"n": "Sofia Alvarez", "r": "Director of Platform"}, {"n": "Ken Ito", "r": "Senior Engineer"}], "pay": {"amount": 195000, "currency": "$", "period": "year", "type": "gross", "includes": "base only", "told_to": "Tom Becker", "told_on": "2026-03-04"}, "cvs": [{"v": 1, "file": "", "name": "", "sent_on": "2026-02-27", "sent_via": "Referral email", "tailored_for": "Platform reliability, distributed scheduling", "base_v": 1}]}, {"id": "brightwave", "name": "Brightwave Analytics", "role": "Senior Data Platform Engineer", "status": "active", "reason": "", "notes": "", "events": [{"d": "2026-03-06T16:00", "t": "Recruiter call – Leah Grant"}, {"d": "2026-03-12T15:30", "t": "Video interview – Omar Haddad", "b": {"att": {"type": "zoom", "time": "Thu 12 Mar, 15:30–16:30", "join": "https://zoom.us/j/0000000000", "contact": "Leah Grant – recruiting"}, "company": ["Analytics platform for retail chains; streams point-of-sale data.", "Recently launched a real-time forecasting product."], "person": ["Omar Haddad – Data Platform Lead (from the invite). No public details found."], "prep": ["Streaming pipelines: exactly-once, late data, backfills.", "Cost control on a cloud warehouse.", "A data-quality incident you handled end to end."], "ask": ["How fresh does the data need to be for the forecasting product?", "What does the team own vs. the ML group?"]}}], "contacts": [{"n": "Leah Grant", "r": "Recruiting", "e": "leah@brightwave.example"}, {"n": "Omar Haddad", "r": "Data Platform Lead"}], "pay": {"amount": 180000, "currency": "$", "period": "year", "type": "gross", "includes": "base + bonus", "told_to": "Leah Grant", "told_on": "2026-03-06"}, "cvs": [{"v": 1, "file": "", "name": "", "sent_on": "2026-03-01", "sent_via": "LinkedIn", "tailored_for": "Streaming data, warehouse cost, data quality", "base_v": 1}]}, {"id": "cobalt", "name": "Cobalt Health", "role": "Senior Software Engineer", "status": "waiting", "reason": "", "notes": "", "events": [{"d": "2026-02-20T11:00", "t": "Technical interview – Grace Kim"}], "contacts": [{"n": "Nina Patel", "r": "Recruiter", "e": "nina@cobalt.example"}, {"n": "Grace Kim", "r": "Tech Lead"}], "cvs": [{"v": 1, "file": "", "name": "", "sent_on": "2026-02-12", "sent_via": "Company portal", "tailored_for": "Healthcare data privacy, API design", "base_v": 1}]}, {"id": "harbor", "name": "Harbor Pay", "role": "Backend Engineer, Payments", "status": "waiting", "reason": "", "notes": "", "events": [{"d": "2026-02-24T09:30", "t": "Recruiter screen – Ivan Novak"}, {"d": "2026-03-02T14:00", "t": "Coding interview"}], "contacts": [{"n": "Ivan Novak", "r": "Recruiter", "e": "ivan@harborpay.example"}], "pay": {"amount": 175000, "currency": "$", "period": "year", "type": "gross", "includes": "base only", "told_to": "Ivan Novak", "told_on": "2026-02-24"}}, {"id": "quill", "name": "Quill Data", "role": "Senior Engineer", "status": "waiting", "reason": "", "notes": "", "events": [{"d": "2026-03-10T14:00", "t": "Hiring manager interview – Ruth Adler"}], "contacts": [{"n": "Ruth Adler", "r": "Engineering Manager", "e": "ruth@quill.example"}]}, {"id": "vela", "name": "Vela Cloud", "role": "Senior SRE", "status": "applied", "reason": "", "notes": "", "events": [], "contacts": []}, {"id": "atlas", "name": "Atlas Mobility", "role": "Backend Engineer", "status": "rejected", "reason": "Went with a candidate with more mobile-backend experience", "notes": "", "events": [{"d": "2026-02-11T10:00", "t": "Technical interview"}], "contacts": []}, {"id": "pinecrest", "name": "Pinecrest Games", "role": "Senior Engineer", "status": "declined", "reason": "Fully on-site, long commute", "notes": "", "events": [{"d": "2026-02-13T15:00", "t": "Recruiter call"}], "contacts": []}, {"id": "orbit", "name": "Orbit Security", "role": "Platform Engineer", "status": "frozen", "reason": "", "notes": "", "events": [{"d": "2026-02-09T12:00", "t": "Intro call"}], "contacts": []}, {"id": "sable", "name": "Sable AI", "role": "ML Infrastructure Engineer", "status": "rejected", "reason": "Role filled internally", "notes": "", "events": [{"d": "2026-02-18T13:00", "t": "Take-home review"}], "contacts": []}], "now": "2026-03-11T18:30:00", "since": "2026-03-01T00:00:00", "debriefs": [{"cid": "lumen", "ed": "2026-03-04T13:00", "et": "Phone screen – Tom Becker", "feel": 4, "chance": "high", "who": ["Tom Becker – Recruiter"], "asked": ["On-call load in my current team", "How I scaled our job scheduler"], "well": ["Clear story on the scheduler rewrite"], "improve": ["Give numbers earlier"], "learned": ["Platform team doubling this year"], "logistics": ["Hybrid, 2 days in office"], "next": "On-site loop, the last technical stage", "todo": []}, {"cid": "northwind", "ed": "2026-03-05T15:00", "et": "HR interview – Dana Whitfield", "feel": 5, "chance": "high", "who": ["Dana Whitfield – Talent Partner"], "asked": ["Motivation, team fit, timeline"], "well": ["Good rapport, aligned on start date"], "improve": [], "learned": ["Offer committee meets Monday"], "logistics": ["3 days in office"], "next": "Offer expected within a week", "todo": ["Send two references"]}], "skipped": [["harbor", "2026-03-02T14:00"], ["brightwave", "2026-03-06T16:00"], ["northwind", "2026-03-02T11:00"]], "attention": {"cobalt": {"nudged": "2026-02-27", "count": 1}}, "cv": {"v": 3, "updated": "2026-02-08"}, "sync": {"at": "2026-03-11T00:12:00Z", "source": "nightly", "summary": "Added video interview at Brightwave for 12 Mar with brief; pay expectation added for Brightwave."}};
+const CVURL = {};
+const NOW = new Date(D.now||Date.now());
+const SINCE = new Date(D.since);
+const ST={applied:"Applied",active:"In process – stage booked",waiting:"Waiting for answer",offer:"Offer",accepted:"Accepted ✓",unknown:"Unknown",frozen:"Frozen",rejected:"Closed – rejected",declined:"Closed – I declined"};
+const ORD=["active","offer","waiting","applied","unknown","accepted","frozen","rejected","declined"];
+const CLOSED=new Set(["rejected","declined","frozen","accepted"]);
+const CH={low:"low",mid:"medium",high:"high"};
+const DL=[["who","Who was there"],["asked","What they asked"],["well","What went well"],["improve","What I'd do differently"],["learned","What I learned about them"],["logistics","Logistics"]];
+const PER={month:"/ month",year:"/ year",hour:"/ hour"};
+let filter="all", openId=null, showClosed=false, lastFocus=null;
+const comp=D.companies; const byId=id=>comp.find(c=>c.id===id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>{const d=new Date(s);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+(s.length>10?" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"")};
+const money=p=>`${p.currency}${Number(p.amount).toLocaleString("en-US")} ${PER[p.period]||""}`;
+const cvLink=v=>CVURL[v.file.replace("CV:","")]||"";
+const key=(cid,d)=>cid+"__"+d;
+const dbs={};D.debriefs.forEach(x=>dbs[key(x.cid,x.ed)]=x);D.skipped.forEach(([c,d])=>dbs[key(c,d)]={skipped:true});
+function end(e){if(e.d.length<=10){const x=new Date(e.d+"T00:00");x.setDate(x.getDate()+1);return x}const s=new Date(e.d),t=e.b&&e.b.att&&e.b.att.time,m=t&&t.match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);if(m){const x=new Date(s);x.setHours(+m[3],+m[4],0,0);if(x>s)return x}return new Date(s.getTime()+60*60000)}
+const over=e=>end(e)<=NOW; const evs=c=>c.events.slice().sort((a,b)=>a.d.localeCompare(b.d));
+function pending(){const o=[];comp.forEach(c=>c.events.forEach(e=>{if(e.postponed||!over(e)||end(e)<SINCE||dbs[key(c.id,e.d)])return;o.push({c,e})}));return o.sort((a,b)=>a.e.d.localeCompare(b.e.d))}
+function stuck(){const o=[];comp.forEach(c=>{if(CLOSED.has(c.status)||c.status==="offer")return;const ev=evs(c).filter(e=>!e.postponed);if(ev.some(e=>!over(e)))return;const last=ev.filter(over).pop(),a=D.attention[c.id];const t=Math.max(last?end(last).getTime():0,a?new Date(a.nudged).getTime():0);if(!t)return;const days=Math.floor((NOW-t)/864e5);if(days>=7)o.push({c,last,days,a})});return o.sort((x,y)=>y.days-x.days)}
+function render(){
+ const open=comp.filter(c=>!CLOSED.has(c.status)).length;
+ document.getElementById("sub").textContent=`${comp.length} companies · ${open} open · ${comp.length-open} closed, frozen or accepted`;
+ document.getElementById("sync-t").textContent="Last sync: "+new Date(D.sync.at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})+" · nightly";
+ document.getElementById("sync-s").textContent=D.sync.summary+" · calendar + email";
+ const p=pending();document.getElementById("todo-sec").hidden=!p.length;
+ document.getElementById("todo").innerHTML=p.map(({c,e})=>`<div class="td"><div class="what"><span class="co">${esc(c.name)}</span> · ${esc(e.t)}<div class="muted">Post-interview debrief · ${esc(fmt(e.d))}</div></div><div class="actions"><button class="btn sm" data-db="${esc(c.id)}|${esc(e.d)}">Debrief</button><button class="btn ghost sm" data-skip="${esc(c.id)}|${esc(e.d)}">Not an interview – skip</button></div></div>`).join("");
+ const s=stuck();document.getElementById("att-sec").hidden=!s.length;
+ document.getElementById("att").innerHTML=s.map(({c,last,days,a})=>`<div class="st ${days>=14?"hot":""}"><div class="what"><span class="co">${esc(c.name)}</span> · ${esc(ST[c.status])}<div class="muted"><span class="days">${days} days</span> ${a?`since your follow-up (${esc(fmt(a.nudged))})`:`since ${esc(last.t)}`}${a?` · follow-ups: ${a.count}`:""}</div></div><div class="actions"><button class="btn sm" data-fu="${esc(c.id)}">Draft follow-up</button><button class="btn ghost sm" data-nudge="${esc(c.id)}">I sent a follow-up</button><button class="btn ghost sm" data-freeze="${esc(c.id)}">Move to frozen</button></div></div>`).join("");
+ const ups=[];comp.forEach(c=>evs(c).forEach(e=>{if(!e.postponed&&!over(e))ups.push({c,e})}));ups.sort((a,b)=>a.e.d.localeCompare(b.e.d));
+ document.getElementById("up").innerHTML=ups.length?ups.map(({c,e})=>`<div class="up" role="button" tabindex="0" data-brief="${esc(c.id)}|${esc(e.d)}"><span class="when">${esc(fmt(e.d))}</span><span><span class="co">${esc(c.name)}</span> · ${esc(e.t)} <span class="tag">Brief →</span></span></div>`).join(""):`<div class="card muted">No upcoming meetings.</div>`;
+ const of=comp.filter(c=>c.offer);
+ document.getElementById("offer-sec").innerHTML=of.length?`<h2>Offers</h2>`+of.map(c=>offerHtml(c)).join(""):"";
+ const pays=comp.filter(c=>c.pay).sort((a,b)=>b.pay.told_on.localeCompare(a.pay.told_on));
+ document.getElementById("pay").innerHTML=`<tr><th>Company</th><th>Role</th><th>I asked for</th><th>Told to, when</th></tr>`+pays.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="muted">${esc(ST[c.status])}</div></td><td>${esc(c.role||"–")}</td><td class="num"><b>${esc(money(c.pay))}</b><div class="muted">${esc(c.pay.type==="gross"?"gross":c.pay.type)} · ${esc(c.pay.includes||"")}</div>${c.pay.notes?`<div class="muted">${esc(c.pay.notes)}</div>`:""}</td><td>${esc(c.pay.told_to)}<div class="muted num">${esc(fmt(c.pay.told_on))}</div></td></tr>`).join("");
+ const cnt={};comp.forEach(c=>cnt[c.status]=(cnt[c.status]||0)+1);
+ document.getElementById("chips").innerHTML=[`<button class="chip" data-f="all" aria-pressed="${filter==="all"}">All <b>${comp.length}</b></button>`].concat(ORD.filter(x=>cnt[x]).map(x=>`<button class="chip" data-f="${x}" aria-pressed="${filter===x}">${ST[x]} <b>${cnt[x]}</b></button>`)).join("");
+ const lastOf=c=>{const e=evs(c);return e.length?e[e.length-1].d:""};
+ const shown=comp.filter(c=>filter==="all"||c.status===filter).sort((a,b)=>ORD.indexOf(a.status)-ORD.indexOf(b.status)||lastOf(b).localeCompare(lastOf(a)));
+ const live=shown.filter(c=>!CLOSED.has(c.status)),closed=shown.filter(c=>CLOSED.has(c.status));
+ let h;
+ if(filter==="all"&&closed.length){const ex=showClosed||closed.some(c=>c.id===openId);h=live.map(row).join("")+`<button class="closed-tg" data-ctg="1" aria-expanded="${ex}"><span>Accepted, closed and frozen · ${closed.length}</span><span>${ex?"Hide ▲":"Show ▼"}</span></button>`+(ex?closed.map(row).join(""):"")}
+ else h=shown.map(row).join("");
+ document.getElementById("list").innerHTML=h;
+ const all=comp.flatMap(c=>(c.cvs||[]).map(v=>({c,v}))).sort((a,b)=>b.v.sent_on.localeCompare(a.v.sent_on));
+ document.getElementById("cv").innerHTML=`<p style="margin:0 0 8px"><b>Base CV</b> · version ${D.cv.v} · updated ${esc(fmt(D.cv.updated))} ${CVURL.base?`<a class="li" href="${esc(CVURL.base)}" target="_blank" rel="noopener">Open PDF</a>`:""}</p><p class="muted" style="margin:0 0 12px">To tailor it for a new role, tell Claude “tailor my CV for &lt;company&gt;”. It proposes changes, builds the file once you approve, and keeps the version you sent here.</p><table><tr><th>Company</th><th>What was emphasised</th><th>Sent</th><th></th></tr>${all.map(({c,v})=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(v.tailored_for)}</td><td class="num">${esc(fmt(v.sent_on))}<div class="muted">${esc(v.sent_via)}</div></td><td>${cvLink(v)?`<a class="li" href="${esc(cvLink(v))}" target="_blank" rel="noopener">PDF</a>`:""}</td></tr>`).join("")}</table>`;
+}
+function offerHtml(c){const o=c.offer,p=c.pay;const diff=p&&p.currency===o.currency?o.base-p.amount:null;
+ return `<div class="box offerbox"><b>${esc(c.name)}</b> · ${esc(c.role)} <span class="pill s-${c.status}" style="margin-inline-start:6px">${esc(ST[c.status])}</span><dl style="margin-top:8px"><dt>Base</dt><dd class="num"><b>${esc(o.currency)}${o.base.toLocaleString("en-US")} ${PER[o.period]}</b>${p?`<div class="muted">I asked for ${esc(money(p))}${diff!==null?(diff<0?` · ${esc(o.currency)}${(-diff).toLocaleString("en-US")} below my ask`:diff>0?` · ${esc(o.currency)}${diff.toLocaleString("en-US")} above my ask`:" · exactly my ask"):""}</div>`:""}</dd><dt>Equity</dt><dd>${esc(o.equity)}</dd><dt>Benefits</dt><dd>${esc(o.benefits)}</dd><dt>Location</dt><dd>${esc(o.location)}</dd><dt>Start date</dt><dd class="num">${esc(fmt(o.start))}</dd><dt>Reply by</dt><dd class="num">${esc(fmt(o.deadline))}</dd></dl></div>`}
+function row(c){
+ const ev=evs(c),past=ev.filter(e=>!e.postponed&&over(e)),last=past[past.length-1];
+ const lt=last?`Last: ${esc(last.t)} · ${esc(fmt(last.d))} (${Math.floor((NOW-new Date(last.d))/864e5)} days ago)`:(ev.length?"First stage still ahead":"No meetings");
+ const isOpen=openId===c.id;
+ return `<article class="row"><button class="head" data-open="${esc(c.id)}" aria-expanded="${isOpen}"><span class="name">${esc(c.name)}</span><span class="pill s-${c.status}">${esc(ST[c.status])}</span><span class="role">${esc(c.role||"")}</span><span class="last">${lt}</span>${c.reason&&CLOSED.has(c.status)?`<span class="reason">Reason: ${esc(c.reason)}</span>`:""}</button>${isOpen?`<div class="body">
+ <div><a class="li" href="${esc(c.li||"https://www.linkedin.com/search/results/companies/?keywords="+encodeURIComponent(c.name.replace(/ – .*$/,"")))}" target="_blank" rel="noopener">${c.li?"Company on LinkedIn":"Find on LinkedIn"}</a></div>
+ <ol class="tl">${ev.map(e=>{const k=key(c.id,e.d),dr=dbs[k],pend=!dr&&!e.postponed&&over(e)&&end(e)>=SINCE,kk=`${esc(c.id)}|${esc(e.d)}`;return `<li class="${e.postponed?"pp":(!over(e)?"future":"")}"><span class="d">${esc(fmt(e.d))}</span>${esc(e.t)}${e.b?`<button class="tag" data-brief="${kk}">Brief</button>`:""}${dr&&!dr.skipped?`<button class="tag" data-db="${kk}">Debrief</button>`:""}${pend?`<button class="tag pend" data-db="${kk}">Debrief pending</button>`:""}</li>`}).join("")}</ol>
+ ${c.notes0?`<div class="muted">${esc(c.notes0)}</div>`:""}
+ ${c.contacts.length?`<div><p class="sec">CONTACTS</p><ul class="people">${c.contacts.map(p=>`<li><b>${esc(p.n)}</b>${p.r?`<span class="muted">${esc(p.r)}</span>`:""}${p.e?`<span class="pe ltr">${esc(p.e)}</span>`:""}<a class="li" href="${esc(p.li||"https://www.linkedin.com/search/results/people/?keywords="+encodeURIComponent(p.n+" "+c.name.replace(/ – .*$/,"")))}" target="_blank" rel="noopener">in${p.li?"":" ⌕"}</a></li>`).join("")}</ul></div>`:""}
+ <div class="box"><p class="sec">PAY EXPECTATION I GAVE</p>${c.pay?`<b class="num">${esc(money(c.pay))}</b> · ${esc(c.pay.includes||"")} · to ${esc(c.pay.told_to)}, ${esc(fmt(c.pay.told_on))}${c.pay.notes?`<div class="muted">${esc(c.pay.notes)}</div>`:""}`:`<span class="muted">Not given yet</span>`}</div>
+ ${(c.cvs||[]).length?`<div><p class="sec">CVS SENT</p>${c.cvs.map(v=>`<div>${esc(fmt(v.sent_on))} · ${esc(v.sent_via)} · ${esc(v.tailored_for)} ${cvLink(v)?`<a class="li" href="${esc(cvLink(v))}" target="_blank" rel="noopener">PDF</a>`:""}</div>`).join("")}</div>`:""}
+ ${c.offer?offerHtml(c):""}
+ ${c.notes?`<details><summary class="muted">Notes</summary><p style="white-space:pre-wrap;font-size:.92rem">${esc(c.notes)}</p></details>`:""}
+ <div class="form"><label>Status<select id="fs-${esc(c.id)}">${ORD.map(x=>`<option value="${x}" ${x===c.status?"selected":""}>${ST[x]}</option>`).join("")}</select></label><label>Closing reason<input id="fr-${esc(c.id)}" value="${esc(c.reason)}"></label>
+ <label>Pay expectation ($ / year)<input id="fp-${esc(c.id)}" inputmode="numeric" value="${c.pay?c.pay.amount:""}"></label><label>Told to<input id="ft-${esc(c.id)}" value="${esc(c.pay?c.pay.told_to:"")}"></label>
+ <label>Add stage – date<input id="fd-${esc(c.id)}" type="datetime-local"></label><label>Stage<input id="fe-${esc(c.id)}" placeholder="e.g. HR interview"></label></div>
+ <div class="actions"><button class="btn" data-save="${esc(c.id)}">Save</button><span class="msg" id="m-${esc(c.id)}"></span></div></div>`:""}</article>`}
+function modal(id,inner){lastFocus=document.activeElement;const m=document.createElement("div");m.className="modal";m.id=id;m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${inner}</div>`;document.body.appendChild(m);m.querySelector(".x").focus()}
+function closeModal(){const m=document.querySelector(".modal");if(m){m.remove();try{lastFocus&&lastFocus.focus()}catch(_){}}}
+const L=a=>(a||[]).length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+const AT={phone:"Phone call",zoom:"Video call",onsite:"On-site"};
+function openBrief(k){const[cid,d]=k.split("|"),c=byId(cid),e=c.events.find(x=>x.d===d),b=e.b,a=b.att||{};
+ const rows=[["Type",AT[a.type]],["When",a.time],["Link",a.join],["Code",a.code],["Phone",a.phone],["Address",a.address],["Building / floor",a.floor],["Parking",a.parking],["Transit",a.transit],["On arrival",a.arrive],["Bring",a.bring],["Contact",a.contact]].filter(r=>r[1]);
+ const q=encodeURIComponent(a.map||a.address||"");
+ const prev=D.debriefs.filter(x=>x.cid===cid&&x.ed<d);
+ modal("bm",`<header><div><h3>${esc(c.name)}</h3><div class="muted">${esc(fmt(e.d))} · ${esc(e.t)}</div></div><button class="x" aria-label="Close">×</button></header>
+ <section class="box"><h4>Meeting details</h4><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><div class="go">${a.join?`<a class="btn" href="${esc(a.join)}" target="_blank" rel="noopener">Join</a>`:""}${q?`<a class="btn" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>`:""}</div></section>
+ ${c.pay?`<section><h4>Pay expectation you already gave</h4><p style="margin:0">${esc(money(c.pay))} · ${esc(c.pay.includes)} (to ${esc(c.pay.told_to)}, ${esc(fmt(c.pay.told_on))})</p></section>`:""}
+ <section><h4>About the company</h4>${L(b.company)}</section><section><h4>About the interviewers</h4>${L(b.person)}</section>
+ ${b.prev||prev.length?`<section><h4>From earlier stages</h4>${L(b.prev)}</section>`:""}
+ <section><h4>Be ready for</h4>${L(b.prep)}</section><section><h4>Questions to ask them</h4>${L(b.ask)}</section>`)}
+function openDb(k){const[cid,d]=k.split("|"),c=byId(cid),e=c.events.find(x=>x.d===d),r=dbs[key(cid,d)];
+ const head=`<header><div><h3>Debrief · ${esc(c.name)}</h3><div class="muted">${esc(fmt(e.d))} · ${esc(e.t)}</div></div><button class="x" aria-label="Close">×</button></header>`;
+ if(r&&!r.skipped){modal("dm",head+`<div class="score">Feeling <b>${r.feel}/5</b> · chance to move on: <b>${esc(CH[r.chance]||"–")}</b></div>${DL.map(([f,l])=>(r[f]||[]).length?`<section><h4>${l}</h4>${L(r[f])}</section>`:"").join("")}${r.next?`<section><h4>Next step</h4><p style="margin:0">${esc(r.next)}</p></section>`:""}${(r.todo||[]).length?`<section><h4>My to-dos</h4>${L(r.todo)}</section>`:""}`);return}
+ const phrase=`Debrief for ${c.name} – ${e.t}`;
+ modal("dm",head+`<section class="box"><h4>The debrief happens in a chat with Claude</h4><p style="margin:0 0 6px">Open a new chat (voice works too) and say:</p><p style="font-weight:700;margin:0 0 6px">${esc(phrase)}</p><p class="muted" style="margin:0">Claude asks one question at a time, shows a summary to confirm, and saves it here.</p><div class="actions" style="margin-top:8px"><button class="btn" data-copy="${esc(phrase)}">Copy phrase</button><span class="msg" id="cm"></span></div></section>`)}
+function openFu(cid){const c=byId(cid),it=stuck().find(x=>x.c.id===cid),to=(c.contacts.find(p=>p.e)||{});
+ const again=(D.attention[cid]||{}).count;
+ const body=`Hi ${to.n?to.n.split(" ")[0]:""},\n\n${again?"Just following up briefly on":"I wanted to check in on"} the ${c.role||""} process. I'm still very interested in moving forward${again?", and I know things get busy":""}.\n\nCould you share the next step and the expected timeline? Happy to send anything else you need.\n\nBest,\nAlex`;
+ modal("fm",`<header><div><h3>Follow-up · ${esc(c.name)}</h3><div class="muted">${it?it.days+" days without an answer":""}</div></div><button class="x" aria-label="Close">×</button></header>
+ <div class="form"><label class="full">To<input value="${esc(to.e||"")}" class="ltr"></label><label class="full">Subject<input value="${esc("Following up – "+(c.role||c.name))}"></label><label class="full">Body<textarea id="fb" style="min-height:200px">${esc(body)}</textarea></label></div>
+ <p class="muted" style="margin:0">In the real tracker Claude drafts this from your history with the company.</p>
+ <div class="actions"><button class="btn ghost" data-copy-fb="1">Copy</button><button class="btn" data-nudge="${esc(cid)}">Sent – reset the counter</button><span class="msg" id="cm"></span></div>`)}
+document.addEventListener("click",async ev=>{
+ const t=ev.target; const m=t.closest(".modal");
+ if(m&&(t===m||t.closest(".x"))){closeModal();return}
+ const g=s=>t.closest(s);
+ if(g("[data-copy]")){try{await navigator.clipboard.writeText(g("[data-copy]").dataset.copy);document.getElementById("cm").textContent="Copied"}catch(_){document.getElementById("cm").textContent="Copy it manually"}return}
+ if(g("[data-copy-fb]")){try{await navigator.clipboard.writeText(document.getElementById("fb").value);document.getElementById("cm").textContent="Copied"}catch(_){document.getElementById("fb").select()}return}
+ if(g("[data-brief]")){openBrief(g("[data-brief]").dataset.brief);return}
+ if(g("[data-db]")){openDb(g("[data-db]").dataset.db);return}
+ if(g("[data-skip]")){const[c,d]=g("[data-skip]").dataset.skip.split("|");dbs[key(c,d)]={skipped:true};render();return}
+ if(g("[data-fu]")){openFu(g("[data-fu]").dataset.fu);return}
+ if(g("[data-nudge]")){const id=g("[data-nudge]").dataset.nudge;D.attention[id]={nudged:NOW.toISOString(),count:((D.attention[id]||{}).count||0)+1};closeModal();render();return}
+ if(g("[data-freeze]")){byId(g("[data-freeze]").dataset.freeze).status="frozen";render();return}
+ if(g("[data-ctg]")){showClosed=!showClosed;render();return}
+ if(g(".chip")){filter=g(".chip").dataset.f;render();return}
+ if(g("[data-open]")){const id=g("[data-open]").dataset.open;openId=openId===id?null:id;render();return}
+ if(g("[data-save]")){const id=g("[data-save]").dataset.save,c=byId(id),v=x=>document.getElementById(x+id).value.trim();
+  c.status=v("fs-");c.reason=v("fr-");const amt=+v("fp-").replace(/[^\d]/g,"");
+  if(amt){c.pay=Object.assign(c.pay||{currency:"$",period:"year",type:"gross",includes:"base only",told_on:NOW.toISOString().slice(0,10)},{amount:amt,told_to:v("ft-")||(c.pay||{}).told_to||"–"})}
+  if(v("fd-")&&v("fe-"))c.events.push({d:v("fd-"),t:v("fe-")});
+  render();const mm=document.getElementById("m-"+id);if(mm)mm.textContent="Saved (demo – until refresh)";return}
+ if(t.id==="sync-btn"){document.getElementById("sync-s").textContent="Demo: the real button starts the calendar + email sync, and the page updates itself in a few minutes.";return}
+ if(t.id==="add"){const n=document.getElementById("nn").value.trim();if(!n){document.getElementById("am").textContent="A company name is needed.";return}
+  comp.push({id:"c"+Date.now(),name:n,role:document.getElementById("nr").value.trim(),status:"applied",reason:"",notes:"",contacts:[],events:[]});document.getElementById("nn").value="";document.getElementById("nr").value="";document.getElementById("am").textContent="Added";render()}
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeModal();if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches&&ev.target.matches(".up[data-brief]")){ev.preventDefault();openBrief(ev.target.dataset.brief)}});
+render();
+</script></body></html>
