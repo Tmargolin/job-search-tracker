@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Please **don't open a public issue** for security problems. Use GitHub's private
-[“Report a vulnerability”](../../security/advisories/new) form on this repository instead.
+Please **don't open a public issue** for security problems. Report them privately instead:
+open this repository's **Security** tab and click **Report a vulnerability**.
 Include what you found, how to reproduce it, and the impact. You'll get a reply within a week.
 
 In scope: anything in `SKILL.md` or the page it builds that could let a third party

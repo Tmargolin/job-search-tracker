@@ -2,7 +2,7 @@
 
 **Your job search, on autopilot.** One skill that runs the whole hunt inside Claude: a live tracker page, a nightly sync from your calendar (and optionally your email), a prep brief for every interview, a quick spoken debrief after each one, CVs tailored per role, pay expectations, follow-ups, offers, and a clean wrap-up when you land the job.
 
-**▶ [Watch the 50-second demo](media/demo.mp4)**
+<p align="center"><img src="media/demo.gif" width="360" alt="50-second demo: nightly sync, prep briefs, debriefs, follow-ups, tailored CVs, pay expectations and offers"></p>
 
 <p align="center"><img src="media/dashboard.jpg" width="49%" alt="Tracker dashboard with to-dos, stuck processes and upcoming interviews"> <img src="media/brief.jpg" width="49%" alt="Prep brief with meeting details, research and questions to ask"></p>
 
@@ -105,7 +105,7 @@ Found a weakness? See [SECURITY.md](SECURITY.md).
 skill/job-search-tracker/SKILL.md   the skill
 dist/job-search-tracker.zip         ready-to-upload package
 demo/index.html                     static preview with fictional data
-media/                              screenshots and demo video
+media/                              screenshots and demo video (MP4 + GIF)
 ```
 
 ## Contributing
